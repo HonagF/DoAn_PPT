@@ -1,0 +1,147 @@
+% ==============================================================================
+% CHƯƠNG 5: TAB ĐẠO HÀM
+% ==============================================================================
+\chapter{Tab Đạo hàm}
+
+\section{Cơ sở lý thuyết và Lưu đồ thuật toán}
+
+Tính đạo hàm số bằng phương pháp sai phân hữu hạn dựa trên khai triển chuỗi Taylor quanh điểm $x$ với bước nhảy $h > 0$. Ứng dụng hỗ trợ đồng thời hai dạng đầu vào: biểu thức hàm số $f(x)$ (với bước $h$ do người dùng nhập) và tập dữ liệu rời rạc $(X, Y)$ cách đều (bước $h = X(2) - X(1)$).
+
+\subsection{Xấp xỉ đạo hàm tiến với sai số $O(h)$ và $O(h^2)$}
+
+Công thức sai phân tiến sử dụng các điểm phía sau $x$ ($x + h,\; x + 2h$):
+\begin{align}
+    O(h):\quad f'(x) &\approx \frac{f(x + h) - f(x)}{h} \\
+    O(h^2):\quad f'(x) &\approx \frac{-f(x + 2h) + 4f(x + h) - 3f(x)}{2h}
+\end{align}
+
+\subsection{Xấp xỉ đạo hàm lùi với sai số $O(h)$ và $O(h^2)$}
+
+Công thức sai phân lùi sử dụng các điểm phía trước $x$ ($x - h,\; x - 2h$):
+\begin{align}
+    O(h):\quad f'(x) &\approx \frac{f(x) - f(x - h)}{h} \\
+    O(h^2):\quad f'(x) &\approx \frac{3f(x) - 4f(x - h) + f(x - 2h)}{2h}
+\end{align}
+
+\subsection{Xấp xỉ đạo hàm trung tâm với sai số $O(h^2)$}
+
+Công thức sai phân trung tâm sử dụng đối xứng hai điểm lân cận $(x - h)$ và $(x + h)$, đạt tự nhiên bậc chính xác $O(h^2)$:
+\begin{equation}
+    O(h^2):\quad f'(x) \approx \frac{f(x + h) - f(x - h)}{2h}
+\end{equation}
+Trong hàm \texttt{tinhdaoham.m}, nếu người dùng chọn phương pháp \textit{Xấp xỉ trung tâm} kèm tùy chọn \texttt{O(h)} trên giao diện, hàm vẫn tự động áp dụng công thức trung tâm chuẩn $O(h^2)$ để đảm bảo tính nhất quán và không gây lỗi gián đoạn.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=0.6cm and 1.0cm, scale=0.85, transform shape]
+        \node (st) [fcstart] {Bắt đầu};
+        \node (in) [fcio, below=of st] {Nhập $(X,Y)$ hoặc $f(x), h$; điểm $x_{val}$; phương pháp; bậc sai số};
+        \node (mode) [fcdec, below=of in, text width=2.8cm] {Chế độ\\đầu vào?};
+
+        \node (fmode) [fcproc, below left=0.8cm and 1.4cm of mode, text width=4.3cm] {\textbf{Chế độ \texttt{'func'}:}\\Kiểm tra $h > 0$; áp dụng trực tiếp công thức tiến / lùi / trung tâm theo $O(h)$ hoặc $O(h^2)$};
+        \node (dmode) [fcproc, below right=0.8cm and 1.4cm of mode, text width=4.5cm] {\textbf{Chế độ \texttt{'data'}:}\\Tìm chỉ số $idx$ sao cho $|X(idx)-x_{val}|<10^{-9}$; tính $h = X(2)-X(1)$; kiểm tra đủ điểm biên rồi tính sai phân};
+
+        \node (out) [fcio, below=4.2cm of mode] {Trả kết quả đạo hàm $dy$};
+        \node (ed) [fcstart, below=0.6cm of out] {Kết thúc};
+
+        \draw[fcarrow] (st) -- (in);
+        \draw[fcarrow] (in) -- (mode);
+        \draw[fcarrow] (mode) -| node[above left, font=\scriptsize]{\texttt{'func'}} (fmode);
+        \draw[fcarrow] (mode) -| node[above right, font=\scriptsize]{\texttt{'data'}} (dmode);
+        \draw[fcarrow] (fmode.south) |- (out.west);
+        \draw[fcarrow] (dmode.south) |- (out.east);
+        \draw[fcarrow] (out) -- (ed);
+    \end{tikzpicture}
+    \caption{Lưu đồ thuật toán hàm tính đạo hàm số (\texttt{tinhdaoham.m})}
+    \label{fig:fc_daoham}
+\end{figure}
+
+\begin{lstlisting}[caption={Đoạn mã xử lý chế độ hàm số và dữ liệu rời rạc trong \texttt{tinhdaoham.m}}]
+function dy = tinhdaoham(mode, funcOrX, yData, x_val, h, method, errorOrder)
+if strcmp(mode, 'func')
+    f = funcOrX;
+    switch method
+        case 'tien'
+            if strcmp(errorOrder,'O(h)'), dy = (f(x_val+h)-f(x_val))/h;
+            else, dy = (-f(x_val+2*h)+4*f(x_val+h)-3*f(x_val))/(2*h); end
+        case 'lui'
+            if strcmp(errorOrder,'O(h)'), dy = (f(x_val)-f(x_val-h))/h;
+            else, dy = (3*f(x_val)-4*f(x_val-h)+f(x_val-2*h))/(2*h); end
+        case 'trung_tam'
+            dy = (f(x_val+h) - f(x_val-h)) / (2*h);
+    end
+elseif strcmp(mode, 'data')
+    idx = find(abs(funcOrX - x_val) < 1e-9, 1);
+    h_data = funcOrX(2) - funcOrX(1);
+    % Kiem tra du diem bien truoc khi tinh sai phan tuong ung ...
+end
+end
+\end{lstlisting}
+
+\section{Thiết kế giao diện và Mô tả hoạt động}
+
+Tab \textbf{Đạo hàm} (\texttt{dh}) được chia rõ làm hai cột: cột trái cho phép người dùng nhập cặp dữ liệu \texttt{x4}, \texttt{y4} \textbf{hoặc} nhập hàm số \texttt{hs4} kèm bước nhảy \texttt{buoch4} và chọn bậc sai số \texttt{ss4} (\texttt{O(h)}, \texttt{O(h\^{}2)}); cột phải chứa hộp chọn phương pháp \texttt{pp4} (\textit{Xấp xỉ tiến}, \textit{Xấp xỉ lùi}, \textit{Xấp xỉ trung tâm}), ô nhập điểm cần tính \texttt{gtct4}, ô kết quả \texttt{kq4} và nút \textbf{Chạy} (\texttt{chay4}).
+
+Khi nhấn \textbf{Chạy}, hàm sự kiện \texttt{chay4ButtonPushed} thực hiện kiểm tra và xử lý theo các bước:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Tự động phát hiện chế độ nhập liệu (Hàm số hay Dữ liệu rời rạc); nếu người dùng nhập đồng thời cả hai hoặc bỏ trống cả hai, ứng dụng báo lỗi qua \texttt{uialert}.
+    \item Chuẩn hóa biểu thức hàm số (chuyển sang phép toán phần tử \texttt{.*}, \texttt{./}, \texttt{.\^{}}) ở chế độ Hàm số, hoặc phân tách hai vector $(X, Y)$ có cùng độ dài và cách đều ở chế độ Dữ liệu.
+    \item Gọi hàm \texttt{tinhdaoham} kèm kiểm tra điều kiện biên (ví dụ đảm bảo đủ $1$ hoặc $2$ điểm lân cận trái/phải ứng với sai phân $O(h)$ hay $O(h^2)$) rồi xuất kết quả lên ô \texttt{kq4}.
+\end{enumerate}
+
+\section{Minh họa kết quả và Bộ kiểm thử (Test Case)}
+
+Nhóm kiểm thử đầy đủ cả hai chế độ nhập liệu với 3 phương pháp và 2 bậc sai số:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Chế độ Hàm số:} $f(x) = x^3$ tại $x = 2$ với bước $h = 0.01$ (đạo hàm đúng $f'(2) = 3\cdot 2^2 = 12$).
+    \item \textbf{Chế độ Dữ liệu rời rạc:} $X = [0, 1, 2, 3, 4]$, $Y = [0, 1, 4, 9, 16]$ (ứng với $y = x^2$) tại $x = 2$ (đạo hàm đúng $f'(2) = 4$).
+\end{itemize}
+Kết quả được tổng hợp trong Bảng~\ref{tab:tc_daoham} và minh họa tại Hình~\ref{fig:tab4_kq}.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả kiểm thử Tab Đạo hàm ở cả hai chế độ Hàm số và Dữ liệu $(x, y)$}
+    \label{tab:tc_daoham}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabularx}{\textwidth}{|p{2.4cm}|p{2.9cm}|c|p{2.1cm}|p{2.1cm}|X|}
+        \hline
+        \textbf{Chế độ kiểm thử} & \textbf{Phương pháp} & \textbf{Sai số} & \textbf{Kết quả app} & \textbf{Giá trị đúng} & \textbf{Sai số tuyệt đối} \\
+        \hline
+        \multirow{6}{=}{\textbf{Hàm số}\\$f(x)=x^3$\\$x=2,\; h=0.01$}
+            & Xấp xỉ tiến & $O(h)$ & $12.060100$ & $12$ & $0.060100$ \\
+            & Xấp xỉ tiến & $O(h^2)$ & $11.999800$ & $12$ & $0.000200$ \\
+            & Xấp xỉ lùi & $O(h)$ & $11.940100$ & $12$ & $0.059900$ \\
+            & Xấp xỉ lùi & $O(h^2)$ & $11.999800$ & $12$ & $0.000200$ \\
+            & Xấp xỉ trung tâm & $O(h)$ & $12.000100$ & $12$ & $0.000100$ \\
+            & Xấp xỉ trung tâm & $O(h^2)$ & $12.000100$ & $12$ & $0.000100$ \\
+        \hline
+        \multirow{6}{=}{\textbf{Dữ liệu $(x,y)$}\\$y=x^2,\; h=1$\\tại $x=2$}
+            & Xấp xỉ tiến & $O(h)$ & $5.000000$ & $4$ & $1.000000$ \\
+            & Xấp xỉ tiến & $O(h^2)$ & $4.000000$ & $4$ & $0.000000$ \\
+            & Xấp xỉ lùi & $O(h)$ & $3.000000$ & $4$ & $1.000000$ \\
+            & Xấp xỉ lùi & $O(h^2)$ & $4.000000$ & $4$ & $0.000000$ \\
+            & Xấp xỉ trung tâm & $O(h)$ & $4.000000$ & $4$ & $0.000000$ \\
+            & Xấp xỉ trung tâm & $O(h^2)$ & $4.000000$ & $4$ & $0.000000$ \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab4_func.png}
+        \caption{Chế độ Hàm số: $f(x)=x^3$, trung tâm $O(h^2)$}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab4_data.png}
+        \caption{Chế độ Dữ liệu $(x,y)$: $y=x^2$, tiến $O(h^2)$}
+    \end{subfigure}
+    \caption{Kết quả chạy thực tế Tab Đạo hàm ở cả hai chế độ nhập liệu}
+    \label{fig:tab4_kq}
+\end{figure}
+
+\textbf{Nhận xét:} Kết quả thực nghiệm phản ánh chính xác lý thuyết sai số: ở bậc $O(h^2)$, sai số giảm hơn 300 lần so với bậc $O(h)$ trên hàm $x^3$ (từ $\approx 0.06$ xuống $0.0001\text{--}0.0002$), và đạt độ chính xác tuyệt đối ($4.000000$) trên dữ liệu hàm bậc hai $y = x^2$.

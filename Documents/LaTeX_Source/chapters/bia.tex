@@ -1,0 +1,82 @@
+% ==============================================================================
+% TRANG BÌA BÁO CÁO ĐỒ ÁN
+% ==============================================================================
+\begin{titlepage}
+    % --- Khung viền đôi trang bìa ---
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[line width=2pt, color=hcmusblue]
+            ($(current page.north west) + (2.0cm, -1.5cm)$)
+            rectangle
+            ($(current page.south east) + (-1.5cm, 1.5cm)$);
+        \draw[line width=0.6pt, color=hcmusblue]
+            ($(current page.north west) + (2.15cm, -1.65cm)$)
+            rectangle
+            ($(current page.south east) + (-1.65cm, 1.65cm)$);
+    \end{tikzpicture}
+
+    \begin{center}
+        \vspace*{-0.4cm}
+        {\normalsize \textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}}\\[2pt]
+        {\normalsize \textbf{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}}\\[2pt]
+        {\normalsize \textbf{KHOA ĐIỆN TỬ -- VIỄN THÔNG}}\\[2pt]
+        \rule{5.5cm}{0.6pt}
+
+        \vspace{0.45cm}
+
+        % --- LOGO TRƯỜNG ---
+        \IfFileExists{images/logo_hcmus.png}{%
+            \includegraphics[width=3.2cm]{images/logo_hcmus.png}%
+        }{%
+            \begin{tikzpicture}
+                \node[draw=hcmusblue, dashed, line width=1pt, minimum width=3.2cm, minimum height=3.2cm, align=center]
+                    {\textbf{VỊ TRÍ LOGO TRƯỜNG}\\{\small (images/logo\_hcmus.png)}};
+            \end{tikzpicture}%
+        }
+
+        \vspace{0.45cm}
+
+        {\large \textbf{BÁO CÁO ĐỒ ÁN MÔN HỌC}}\\[4pt]
+        {\normalsize \textbf{MÔN: THỰC HÀNH PHƯƠNG PHÁP TÍNH}}
+
+        \vspace{0.4cm}
+
+        \noindent\rule{0.88\textwidth}{1.2pt}\\[6pt]
+        {\Large \textbf{\color{hcmusblue} XÂY DỰNG ỨNG DỤNG GIẢI CÁC BÀI TOÁN}}\\[4pt]
+        {\Large \textbf{\color{hcmusblue} PHƯƠNG PHÁP TÍNH TRÊN MATLAB APP DESIGNER}}\\[4pt]
+        \noindent\rule{0.88\textwidth}{1.2pt}
+
+        \vspace{0.5cm}
+
+        % --- THÔNG TIN GIẢNG VIÊN & LỚP ---
+        \begin{flushleft}
+            \small
+            \hspace{0.4cm}\textbf{Giảng viên hướng dẫn:} Huỳnh Quốc Thịnh \\[5pt]
+            \hspace{0.4cm}\textbf{Lớp học phần:} Thực hành Phương pháp tính -- \texttt{24DTV\_DKD2} \\[5pt]
+            \hspace{0.4cm}\textbf{Link kho mã nguồn (GitHub):} \url{https://github.com/HonagF/DoAn_PPT}
+        \end{flushleft}
+
+        \vspace{0.35cm}
+
+        % --- BẢNG DANH SÁCH THÀNH VIÊN ---
+        \small
+        \renewcommand{\arraystretch}{1.25}
+        \begin{tabular}{|c|p{6.0cm}|p{2.6cm}|p{3.4cm}|}
+            \hline
+            \textbf{STT} & \centering\textbf{Họ và tên thành viên} & \centering\textbf{MSSV} & \centering\arraybackslash\textbf{Vai trò} \\
+            \hline
+            1 & Nguyễn Tuấn Kiệt & \centering 24207024 & \centering\arraybackslash Thành viên \\
+            \hline
+            2 & Nguyễn Minh Hoàng & \centering 24207014 & \centering\arraybackslash Thành viên \\
+            \hline
+            3 & Phạm Minh Khôi & \centering 24207021 & \centering\arraybackslash Thành viên \\
+            \hline
+            4 & Nguyễn Đức Tín & \centering 24207044 & \centering\arraybackslash Thành viên \\
+            \hline
+        \end{tabular}
+
+        \vfill
+
+        {\normalsize \textbf{TP. Hồ Chí Minh -- Năm 2026}}
+        \vspace*{0.1cm}
+    \end{center}
+\end{titlepage}
