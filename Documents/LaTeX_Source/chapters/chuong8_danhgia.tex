@@ -1,0 +1,35 @@
+% ==============================================================================
+% CHƯƠNG 8: ĐÁNH GIÁ, HẠN CHẾ VÀ HƯỚNG PHÁT TRIỂN
+% ==============================================================================
+\chapter{Đánh giá, Hạn chế và Hướng phát triển}
+
+\begin{spacing}{1.18}
+\setlength{\parskip}{4pt}
+\section{Tổng kết kết quả đạt được}
+
+Nhóm đã hoàn thành ứng dụng giải các bài toán Phương pháp tính trên MATLAB App Designer đáp ứng đầy đủ \textbf{25/25 tiêu chí ứng dụng (70\%)} và \textbf{7/7 tiêu chí báo cáo (30\%)}:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=3pt]
+    \item Hoàn thiện giao diện 6 Tab (\textit{Nghiệm}, \textit{Nội suy}, \textit{Hồi quy}, \textit{Đạo hàm}, \textit{Tích phân}, \textit{Giới thiệu nhóm}) với toàn bộ thuật toán tách thành các hàm \texttt{.m} riêng biệt.
+    \item Kiểm thử đầy đủ từng phương pháp cho kết quả chính xác, khớp giá trị giải tích, có vẽ đồ thị trực quan và bắt lỗi nhập liệu qua \texttt{uialert}.
+    \item Quản lý mã nguồn và cộng tác nhóm phân nhánh trên GitHub (\url{https://github.com/HonagF/DoAn_PPT}).
+\end{itemize}
+
+\section{Hạn chế và Các trường hợp chưa giải quyết được}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=3pt]
+    \item \textbf{Tìm nghiệm:} Mỗi lần chạy mới tìm một nghiệm trên khoảng phân ly $[a, b]$ có $f(a)f(b) < 0$, chưa tự động dò nhiều nghiệm cùng lúc hoặc nghiệm bội chẵn.
+    \item \textbf{Nội suy và Hồi quy:} Khai triển đa thức nội suy cần có \textit{Symbolic Math Toolbox}; ô hiển thị đa thức còn hơi nhỏ; nhãn ô kết quả ở Tab Hồi quy còn ghi nhầm tên nhãn từ Tab Nội suy.
+    \item \textbf{Đạo hàm và Tích phân:} Chế độ dữ liệu $(x, y)$ giả định các điểm $x$ cách đều và người dùng tự xóa ô chế độ còn lại khi chuyển đổi; chưa vẽ đồ thị minh họa.
+\end{itemize}
+
+\section{Đề xuất hướng giải quyết và Phát triển}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=3pt]
+    \item Bổ sung chế độ dò nhiều khoảng phân ly ở Tab Nghiệm, chỉnh lại nhãn ô phương trình ở Tab Hồi quy và thêm nút chuyển chế độ nhập liệu ở Tab Đạo hàm, Tích phân.
+    \item Bổ sung kiểm tra lưới cách đều cho dữ liệu $(x, y)$, hỗ trợ thêm mô hình hồi quy logarit / đa thức và vẽ đồ thị minh họa cho đạo hàm, tích phân.
+\end{itemize}
+
+\section{Tổng kết đánh giá làm việc nhóm}
+
+Cả 04 thành viên phối hợp tích cực, hoàn thành đúng phần việc được phân công với mức đóng góp đồng đều (\textbf{25\% / thành viên}, tổng cộng \textbf{100\%}, xem Bảng~\ref{tab:phancong}). Bảng tự đánh giá chi tiết theo từng tiêu chí được đính kèm trong tệp Word \texttt{Phieu\_Danh\_Gia\_Do\_An\_PPT.docx}.
+\end{spacing}

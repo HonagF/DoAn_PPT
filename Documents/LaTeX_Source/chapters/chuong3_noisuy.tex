@@ -1,0 +1,150 @@
+% ==============================================================================
+% CHƯƠNG 3: TAB NỘI SUY
+% ==============================================================================
+\chapter{Tab Nội suy}
+
+\section{Cơ sở lý thuyết và Lưu đồ thuật toán}
+
+Cho bảng gồm $n$ mốc dữ liệu rời rạc $(x_1, y_1), (x_2, y_2), \dots, (x_n, y_n)$ với các hoành độ $x_i$ đôi một khác nhau. Bài toán nội suy đa thức yêu cầu tìm đa thức $P_{n-1}(x)$ bậc tối đa $n-1$ đi qua tất cả các điểm dữ liệu ($P_{n-1}(x_i) = y_i,\;\forall i = 1,\dots,n$) nhằm ước lượng giá trị hàm tại một điểm $x_0$ bất kỳ.
+
+\subsection{Phương pháp Nội suy Newton}
+
+\textbf{Cơ sở toán học:} Đa thức nội suy Newton sử dụng các hệ số tỷ hiệu (divided differences) $d_1, d_2, \dots, d_n$ có dạng:
+\begin{equation}
+    P_{n-1}(x) = d_1 + d_2(x - x_1) + d_3(x - x_1)(x - x_2) + \dots + d_n\prod_{k=1}^{n-1}(x - x_k)
+\end{equation}
+Nhóm tổ chức thuật toán thành 3 hàm tách biệt:
+\begin{itemize}[leftmargin=1.5em]
+    \item \texttt{DividedDifference.m}: kiểm tra $x_i$ đôi một khác nhau và tính mảng hệ số tỷ hiệu $d$ bằng vòng lặp lồng nhau $d_i \leftarrow \frac{d_j - d_i}{x_j - x_i}$.
+    \item \texttt{NewtonForm.m}: tính giá trị đa thức tại $x$ theo \textbf{sơ đồ Horner ngược} giúp giảm số phép nhân: khởi tạo $R = d_n$, lặp $i = n-1,\dots,1$: $R \leftarrow R\cdot(x - x_i) + d_i$.
+    \item \texttt{NewtonInterpolation.m}: kết hợp hai hàm trên, hỗ trợ cả đối số số học, vector và biến ký hiệu (\texttt{sym}) để khai triển đa thức tường minh.
+\end{itemize}
+
+\begin{figure}[t!]
+    \centering
+    \begin{tikzpicture}[node distance=0.45cm and 0.95cm, scale=0.80, transform shape]
+        \node (st) [fcstart] {Bắt đầu};
+        \node (in) [fcio, below=of st] {Nhập mảng $x_a, y_a$ và điểm $x_0$};
+        \node (chk) [fcdec, below=of in, text width=3.5cm] {$|x_a| \neq |y_a|$ hoặc\\$x_a$ trùng lặp?};
+        \node (err) [fcio, right=1.3cm of chk] {Báo lỗi dữ liệu};
+        \node (dd) [fcproc, below=of chk, text width=6.4cm] {\textbf{\texttt{DividedDifference}:} $d \leftarrow y_a$; với $i=1..n,\; j=1..i-1$: $d(i) \leftarrow \frac{d(j)-d(i)}{x_a(j)-x_a(i)}$};
+        \node (hn) [fcproc, below=of dd, text width=6.4cm] {\textbf{\texttt{NewtonForm} (Horner):} $R \leftarrow d(n)$; với $i=n-1$ giảm về $1$: $R \leftarrow R\cdot(x - x_a(i)) + d(i)$};
+        \node (out) [fcio, below=of hn] {Trả đa thức $P(x)$ và giá trị $y_0 = P(x_0)$};
+        \node (ed) [fcstart, below=of out] {Kết thúc};
+
+        \draw[fcarrow] (st) -- (in);
+        \draw[fcarrow] (in) -- (chk);
+        \draw[fcarrow] (chk) -- node[above, font=\scriptsize]{Đúng} (err);
+        \draw[fcarrow] (chk) -- node[right, font=\scriptsize]{Sai} (dd);
+        \draw[fcarrow] (dd) -- (hn);
+        \draw[fcarrow] (hn) -- (out);
+        \draw[fcarrow] (out) -- (ed);
+    \end{tikzpicture}
+    \caption{Lưu đồ thuật toán nội suy Newton (\texttt{DividedDifference.m} và \texttt{NewtonForm.m})}
+    \label{fig:fc_newton_interp}
+\end{figure}
+
+\needspace{5\baselineskip}
+\subsection{Phương pháp Nội suy Lagrange}
+
+\textbf{Cơ sở toán học:} Đa thức nội suy Lagrange biểu diễn trực tiếp dưới dạng tổ hợp tuyến tính của các đa thức cơ sở $L_i(x)$:
+\begin{equation}
+    P_{n-1}(x) = \sum_{i=1}^{n} y_i \, L_i(x), \qquad L_i(x) = \prod_{\substack{j=1 \\ j \neq i}}^{n} \frac{x - x_j}{x_i - x_j}
+\end{equation}
+Theo định lý duy nhất của đa thức nội suy, với cùng một tập mốc dữ liệu $(x_i, y_i)$, hai phương pháp Newton và Lagrange luôn cho cùng một đa thức duy nhất $P_{n-1}(x)$.
+
+\begin{figure}[ht!]
+    \centering
+    \begin{tikzpicture}[node distance=0.44cm and 0.95cm, scale=0.80, transform shape]
+        \node (st) [fcstart] {Bắt đầu};
+        \node (in) [fcio, below=of st] {Nhập mảng $x_a, y_a$ và điểm $x$};
+        \node (init) [fcproc, below=of in] {Kiểm tra hợp lệ $x_a, y_a$; gán $tong \leftarrow 0$};
+        \node (l1) [fcproc, below=of init, text width=6.4cm] {Lặp $i = 1 \dots n$: đặt $tich \leftarrow y_a(i)$; lặp $j = 1 \dots n$ ($j \neq i$): $tich \leftarrow tich \cdot \frac{x - x_a(j)}{x_a(i) - x_a(j)}$};
+        \node (sum) [fcproc, below=of l1] {Cộng dồn: $tong \leftarrow tong + tich$};
+        \node (out) [fcio, below=of sum] {Trả kết quả $P(x) = tong$};
+        \node (ed) [fcstart, below=of out] {Kết thúc};
+
+        \draw[fcarrow] (st) -- (in);
+        \draw[fcarrow] (in) -- (init);
+        \draw[fcarrow] (init) -- (l1);
+        \draw[fcarrow] (l1) -- (sum);
+        \draw[fcarrow] (sum) -- (out);
+        \draw[fcarrow] (out) -- (ed);
+    \end{tikzpicture}
+    \caption{Lưu đồ thuật toán nội suy Lagrange (\texttt{Lagrange.m})}
+    \label{fig:fc_lagrange}
+\end{figure}
+
+\needspace{16\baselineskip}
+\begin{lstlisting}[caption={Mã nguồn cài đặt hàm nội suy Lagrange (\texttt{Lagrange.m})}]
+function result = Lagrange(xa, ya, x)
+if length(xa) ~= length(ya) || length(unique(double(xa))) ~= length(xa)
+    error('Du lieu x, y khong hop le');
+end
+n = length(xa); tong = 0;
+for i = 1:n
+    tich = ya(i);
+    for j = 1:n
+        if i ~= j
+            tich = tich .* (x - xa(j)) ./ (xa(i) - xa(j));
+        end
+    end
+    tong = tong + tich;
+end
+result = tong;
+end
+\end{lstlisting}
+
+\section{Thiết kế giao diện và Mô tả hoạt động}
+
+Tab \textbf{Nội suy} (\texttt{noisuy}) gồm hai ô văn bản nhập mảng dữ liệu \texttt{x2}, \texttt{y2} (hỗ trợ phân cách bằng dấu cách, dấu phẩy hoặc dấu chấm phẩy), danh sách chọn phương pháp \texttt{pp2} (\textit{Newton}, \textit{Lagrange}), ô hiển thị biểu thức đa thức \texttt{kqdathuc2}, ô nhập giá trị cần nội suy \texttt{gtc2}, ô kết quả số \texttt{kq2}, nút \textbf{Chạy} (\texttt{chay2}) và khung đồ thị \texttt{dt2}.
+
+Khi nhấn \textbf{Chạy}, hàm \texttt{chay2ButtonPushed} phân tích hai vector số thực \texttt{xa}, \texttt{ya}, kiểm tra số phần tử khớp nhau ($\ge 2$), tính giá trị nội suy $y_0 = f_n(x_0)$ và dùng biến ký hiệu \texttt{syms x} kết hợp \texttt{expand} và \texttt{vpa(P, 6)} để hiển thị dạng đa thức rút gọn. Sau đó hàm \texttt{vedothinoisuy(app.dt2, xa, ya, fn, x0, y0)} vẽ đồng thời đường cong nội suy (xanh), các điểm dữ liệu thực (vòng tròn đen) và điểm nội suy $(x_0, y_0)$ (dấu sao đỏ).
+
+\needspace{5\baselineskip}
+\section{Minh họa kết quả và Bộ kiểm thử (Test Case)}
+
+Nhóm kiểm thử ứng dụng trên hai bộ dữ liệu: bảng giá trị $\sin(x)$ (nội suy $x_0 = 0.14$ và ngoại suy $x_0 = 0.46$) và hàm bậc hai $y = x^2 + 1$ ($x_0 = 1.5$), tổng hợp tại Bảng~\ref{tab:tc_noisuy} và Hình~\ref{fig:tab2_kq}.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả kiểm thử Tab Nội suy cho hai phương pháp Newton và Lagrange}
+    \label{tab:tc_noisuy}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabularx}{\textwidth}{|p{2.9cm}|c|p{1.5cm}|p{1.6cm}|X|}
+        \hline
+        \textbf{Dữ liệu $(x_a, y_a)$} & \textbf{$x_0$} & \textbf{Phương pháp} & \textbf{Kết quả $y_0$} & \textbf{Đa thức $P(x)$ và đối chiếu} \\
+        \hline
+        \multirow{4}{=}{$x = [0.1, 0.2, 0.3, 0.4]$\\$y = [0.09983, 0.19867,$\\$0.29552, 0.38942]$}
+            & \multirow{2}{*}{$0.14$} & Newton & $0.139543$ & \multirow{2}{=}{$-0.16x^3 - 0.0035x^2 + 1.00065x - 0.00004$\\$\sin(0.14) \approx 0.139543$ (sai số $< 10^{-6}$)} \\
+            & & Lagrange & $0.139543$ & \\
+            \cline{2-5}
+            & \multirow{2}{*}{$0.46$} & Newton & $0.443945$ & \multirow{2}{=}{Ngoại suy: $\sin(0.46) \approx 0.443948$\\(sai số $\approx 3\times 10^{-6}$)} \\
+            & & Lagrange & $0.443945$ & \\
+        \hline
+        \multirow{2}{=}{$x = [0, 1, 2, 3]$\\$y = [1, 2, 5, 10]$}
+            & \multirow{2}{*}{$1.5$} & Newton & $3.250000$ & \multirow{2}{=}{$P(x) = x^2 + 1$; giá trị đúng $3.25$\\(chính xác tuyệt đối)} \\
+            & & Lagrange & $3.250000$ & \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab2_newton.png}
+        \caption{Nội suy Newton tại $x_0 = 0.14$}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab2_lagrange.png}
+        \caption{Nội suy Lagrange tại $x_0 = 0.14$}
+    \end{subfigure}
+    \caption{Kết quả chạy thực tế Tab Nội suy trên tập dữ liệu $\sin(x)$}
+    \label{fig:tab2_kq}
+\end{figure}
+
+\textbf{Nhận xét:} Cả hai phương pháp Newton và Lagrange đều cho kết quả đa thức và giá trị dự đoán trùng khớp hoàn toàn, kiểm chứng đúng tính duy nhất của đa thức nội suy. Đường cong nội suy đi qua tất cả các điểm dữ liệu thực và đánh dấu rõ điểm cần nội suy trên đồ thị.

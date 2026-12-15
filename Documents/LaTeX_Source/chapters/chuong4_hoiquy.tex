@@ -1,0 +1,134 @@
+% ==============================================================================
+% CHƯƠNG 4: TAB HỒI QUY
+% ==============================================================================
+\chapter{Tab Hồi quy}
+
+\section{Cơ sở lý thuyết và Lưu đồ thuật toán}
+
+Khác với bài toán nội suy (yêu cầu đường cong đi qua chính xác mọi điểm dữ liệu), bài toán hồi quy tìm một hàm xấp xỉ $y = f(x)$ phản ánh xu hướng tổng quát của tập dữ liệu thực nghiệm có nhiễu $(x_1, y_1), \dots, (x_n, y_n)$ bằng nguyên lý \textbf{bình phương cực tiểu} (Least Squares).
+
+\subsection{Hồi quy tuyến tính}
+
+Xét mô hình tuyến tính $y = a_0 + a_1 x$. Tổng bình phương sai số phần dư $S_r = \sum_{i=1}^{n}(y_i - a_0 - a_1 x_i)^2$ đạt cực tiểu khi các hệ số $(a_1, a_0)$ thỏa hệ phương trình chuẩn:
+\begin{equation}
+    a_1 = \frac{n\sum x_i y_i - \left(\sum x_i\right)\left(\sum y_i\right)}{n\sum x_i^2 - \left(\sum x_i\right)^2}, \qquad a_0 = \bar{y} - a_1 \bar{x}
+\end{equation}
+Độ phù hợp của mô hình được đánh giá qua hệ số xác định $R^2 \in [0, 1]$ (càng gần 1 càng khớp tốt):
+\begin{equation}
+    R^2 = \frac{S_t - S_r}{S_t}, \quad \text{với } S_t = \sum_{i=1}^{n}(y_i - \bar{y})^2,\quad S_r = \sum_{i=1}^{n}(y_i - a_1 x_i - a_0)^2
+\end{equation}
+
+\subsection{Hồi quy hàm mũ}
+
+Với mô hình hàm mũ $y = a x^b$ (điều kiện $x_i > 0,\; y_i > 0$), thực hiện tuyến tính hóa bằng cách lấy $\log_{10}$ hai vế:
+\begin{equation}
+    \log_{10} y = \log_{10} a + b \log_{10} x \iff Y = A_0 + A_1 X
+\end{equation}
+Áp dụng lại trực tiếp hàm \texttt{HoiQuyTuyenTinh(X, Y)} cho $X = \log_{10} x,\; Y = \log_{10} y$, ta thu được $a = 10^{A_0},\; b = A_1$ cùng hệ số $R^2$.
+
+\subsection{Hồi quy hàm mũ $e$}
+
+Với mô hình $y = a e^{bx}$ ($y_i > 0$), lấy $\ln$ hai vế để tuyến tính hóa thành $\ln y = \ln a + b x \iff Y = A_0 + A_1 x$, gọi \texttt{HoiQuyTuyenTinh(x, Y)} tìm $A_0, A_1$ rồi khôi phục $a = e^{A_0},\; b = A_1$.
+
+\clearpage
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=0.6cm and 0.6cm, scale=0.84, transform shape]
+        \node (st) [fcstart] {Bắt đầu};
+        \node (in) [fcio, below=of st] {Nhập $x, y$, mô hình hồi quy và giá trị dự đoán $x_p$};
+        \node (sel) [fcdec, below=of in, text width=2.8cm] {Chọn mô hình\\hồi quy};
+
+        \node (m1) [fcproc, below left=0.85cm and 2.3cm of sel, text width=3.5cm] {\textbf{Tuyến tính}\\Gọi \texttt{HoiQuyTuyenTinh}\\$y = a_0 + a_1 x$};
+        \node (m2) [fcproc, below=0.85cm of sel, text width=3.6cm] {\textbf{Hàm mũ} ($x,y>0$)\\$X=\log_{10}x,\; Y=\log_{10}y$\\$a=10^{A_0},\; b=A_1$};
+        \node (m3) [fcproc, below right=0.85cm and 2.3cm of sel, text width=3.5cm] {\textbf{Mũ $e$} ($y>0$)\\$Y=\ln y$\\$a=e^{A_0},\; b=A_1$};
+
+        \node (plot) [fcproc, below=1.0cm of m2, text width=6.8cm] {Hiển thị phương trình kèm $R^2$; vẽ điểm dữ liệu thực + đường hồi quy trên \texttt{dt3}; tính $y_p = f(x_p)$};
+        \node (ed) [fcstart, below=0.6cm of plot] {Kết thúc};
+
+        \draw[fcarrow] (st) -- (in);
+        \draw[fcarrow] (in) -- (sel);
+        \draw[fcarrow] (sel) -| (m1);
+        \draw[fcarrow] (sel) -- (m2);
+        \draw[fcarrow] (sel) -| (m3);
+        \draw[fcarrow] (m1) |- (plot);
+        \draw[fcarrow] (m2) -- (plot);
+        \draw[fcarrow] (m3) |- (plot);
+        \draw[fcarrow] (plot) -- (ed);
+    \end{tikzpicture}
+    \caption{Lưu đồ xử lý tổng quát cho 3 mô hình hồi quy (\texttt{HoiQuyTuyenTinh.m}, \texttt{HoiQuyHamMu.m}, \texttt{HoiQuyMuE.m})}
+    \label{fig:fc_hoiquy}
+\end{figure}
+
+\begin{lstlisting}[caption={Đoạn mã tuyến tính hóa trong \texttt{HoiQuyHamMu.m} và \texttt{HoiQuyMuE.m} tái sử dụng \texttt{HoiQuyTuyenTinh.m}}]
+function [a, b, r2] = HoiQuyHamMu(x, y)
+if any(x <= 0) || any(y <= 0)
+    error('Hoi quy ham mu y = a*x^b can x > 0 va y > 0.');
+end
+[A1, A0, r2] = HoiQuyTuyenTinh(log10(x), log10(y));
+a = 10^A0; b = A1;
+end
+
+function [a, b, r2] = HoiQuyMuE(x, y)
+if any(y <= 0)
+    error('Hoi quy mu e y = a*e^(bx) can y > 0.');
+end
+[A1, A0, r2] = HoiQuyTuyenTinh(x, log(y));
+a = exp(A0); b = A1;
+end
+\end{lstlisting}
+
+\section{Thiết kế giao diện và Mô tả hoạt động}
+
+Tab \textbf{Hồi quy} (\texttt{HiquyTab}) gồm các ô nhập dữ liệu \texttt{x3}, \texttt{y3}, hộp chọn mô hình \texttt{pp3} (\textit{Tuyến tính}, \textit{Hàm mũ}, \textit{Mũ e}), vùng văn bản nhiều dòng \texttt{kq3} (\texttt{UITextArea}) để hiển thị phương trình hồi quy kèm giá trị $R^2$, ô nhập giá trị dự đoán \texttt{gt3}, ô kết quả dự đoán \texttt{dd3}, nút \textbf{Chạy} (\texttt{chay3}) và đồ thị \texttt{dt3}.
+
+Khi nhấn \textbf{Chạy}, hàm \texttt{chay3ButtonPushed} đọc cặp vector dữ liệu, gọi một trong 3 hàm hồi quy tương ứng, vẽ các điểm dữ liệu thực (chấm tròn đỏ) chồng lên đường cong hồi quy mượt gồm 200 điểm (đường xanh), sau đó đánh giá giá trị dự đoán $y_p = f(x_p)$ và kiểm tra tính thực/hợp lệ của $y_p$ trước khi xuất ra giao diện.
+
+\section{Minh họa kết quả và Bộ kiểm thử (Test Case)}
+
+Ba bộ dữ liệu riêng biệt được thiết kế để kiểm thử chính xác từng mô hình hồi quy: dữ liệu gần tuyến tính $y \approx 2x$, dữ liệu gần hàm mũ $y \approx 2x^2$, và dữ liệu gần hàm mũ $e$ dạng $y \approx 2e^{0.5x}$. Kết quả thực tế được trình bày trong Bảng~\ref{tab:tc_hoiquy} và Hình~\ref{fig:tab3_kq}.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả kiểm thử Tab Hồi quy cho 3 mô hình}
+    \label{tab:tc_hoiquy}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabularx}{\textwidth}{|p{1.8cm}|p{4.1cm}|c|X|p{1.6cm}|}
+        \hline
+        \textbf{Mô hình} & \textbf{Dữ liệu đầu vào $(x, y)$} & \textbf{$x_p$} & \textbf{Phương trình hồi quy \& $R^2$} & \textbf{Dự đoán $y_p$} \\
+        \hline
+        Tuyến tính & $x=[1,2,3,4,5]$\newline $y=[2.1, 4.0, 5.9, 8.1, 10.0]$ & $6$ & $y = 0.0500 + 1.9900x$ ($R^2 = 0.9993$) & $11.9900$ \\
+        \hline
+        Hàm mũ & $x=[1,2,3,4,5]$\newline $y=[2.0, 8.1, 17.9, 32.2, 49.8]$ & $6$ & $y = 2.0084\,x^{1.9975}$ ($R^2 = 1.0000$) & $71.9815$ \\
+        \hline
+        Mũ $e$ & $x=[0,1,2,3,4]$\newline $y=[2.0, 3.3, 5.4, 9.0, 14.8]$ & $5$ & $y = 1.9973\,e^{0.5006x}$ ($R^2 = 1.0000$) & $24.4088$ \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab3_tuyentinh.png}
+        \caption{Hồi quy tuyến tính ($R^2 = 0.9993$)}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab3_hammu.png}
+        \caption{Hồi quy hàm mũ $y = ax^b$ ($R^2 = 1.0000$)}
+    \end{subfigure}
+
+    \vspace{0.35cm}
+    \begin{subfigure}[b]{0.56\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab3_mue.png}
+        \caption{Hồi quy hàm mũ $y = ae^{bx}$ ($R^2 = 1.0000$)}
+    \end{subfigure}
+    \caption{Kết quả chạy thực tế Tab Hồi quy trên 3 bộ kiểm thử}
+    \label{fig:tab3_kq}
+\end{figure}
+
+\textbf{Nhận xét:} Cả 3 mô hình hồi quy đều khôi phục sát các tham số gốc của bộ dữ liệu thử nghiệm ($R^2 \ge 0.9993$), đồ thị trực quan bám sát các điểm đo thực tế và giá trị dự đoán chính xác (ví dụ hàm mũ cho $71.9815 \approx 2\cdot 6^2 = 72$, hàm mũ $e$ cho $24.4088 \approx 2e^{2.5} = 24.365$).

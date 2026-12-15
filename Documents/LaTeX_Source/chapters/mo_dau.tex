@@ -1,0 +1,75 @@
+% ==============================================================================
+% PHẦN MỞ ĐẦU: LỜI NÓI ĐẦU, PHÂN CÔNG NHIỆM VỤ, DANH MỤC CHỮ VIẾT TẮT
+% ==============================================================================
+
+\chapter*{LỜI NÓI ĐẦU}
+\addcontentsline{toc}{chapter}{LỜI NÓI ĐẦU}
+
+Trong các ngành khoa học tự nhiên và kỹ thuật nói chung, đặc biệt là lĩnh vực Điện tử -- Viễn thông, nhiều bài toán mô hình hóa thực tế dẫn tới các phương trình phi tuyến, bài toán nội suy số liệu thực nghiệm, hồi quy xấp xỉ hàm, hay tính đạo hàm và tích phân mà không thể hoặc rất khó giải bằng phương pháp giải tích thuần túy. Môn học \textit{Phương pháp tính} cung cấp nền tảng các thuật toán giải gần đúng bằng số, giúp chuyển đổi những bài toán phức tạp đó thành các quy trình tính toán có thể lập trình và thực thi nhanh chóng trên máy tính.
+
+Với mong muốn vận dụng trực tiếp kiến thức lý thuyết vào thực tiễn lập trình, nhóm thực hiện đồ án \textbf{``Xây dựng ứng dụng giải các bài toán Phương pháp tính trên MATLAB App Designer''}. Ứng dụng tích hợp đầy đủ 5 nhóm bài toán trọng tâm của môn học (Tìm nghiệm, Nội suy, Hồi quy, Đạo hàm số, Tích phân số) cùng tab Giới thiệu nhóm trong một giao diện đồ họa (GUI) đa thẻ trực quan, cho phép người dùng nhập liệu linh hoạt, lựa chọn thuật toán, trực quan hóa đồ thị và kiểm chứng kết quả ngay lập tức. Toàn bộ các phương pháp đều được tách thành các hàm MATLAB (\texttt{.m}) độc lập và quản lý cộng tác qua GitHub.
+
+Nhóm xin gửi lời cảm ơn chân thành đến giảng viên hướng dẫn \textbf{Huỳnh Quốc Thịnh} đã tận tình giảng dạy, định hướng và tạo điều kiện thuận lợi để nhóm hoàn thành đồ án môn học \textit{Thực hành Phương pháp tính} (lớp \texttt{24DTV\_DKD2}). Trong quá trình xây dựng ứng dụng và biên soạn báo cáo chắc chắn khó tránh khỏi những thiếu sót, nhóm rất mong nhận được những nhận xét, góp ý quý báu từ thầy để hoàn thiện hơn.
+
+\begin{flushright}
+    \textit{TP. Hồ Chí Minh, năm 2026}\\
+    \textit{Nhóm thực hiện đồ án}
+\end{flushright}
+
+% ------------------------------------------------------------------------------
+\clearpage
+\chapter*{PHÂN CÔNG NHIỆM VỤ VÀ ĐÁNH GIÁ NHÓM}
+\addcontentsline{toc}{chapter}{PHÂN CÔNG NHIỆM VỤ VÀ ĐÁNH GIÁ NHÓM}
+
+Nhóm gồm 04 thành viên cùng thực hiện đồ án theo hình thức phân chia mô-đun chức năng song song, tích hợp mã nguồn trên kho lưu trữ GitHub chung (\url{https://github.com/HonagF/DoAn_PPT}). Bảng~\ref{tab:phancong} trình bày chi tiết nhiệm vụ và tỷ lệ đóng góp tự đánh giá của từng thành viên.
+
+\begin{table}[H]
+    \centering
+    \caption{Bảng phân công nhiệm vụ và tự đánh giá mức độ đóng góp của các thành viên}
+    \label{tab:phancong}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{|c|p{3.5cm}|p{2.0cm}|X|p{2.2cm}|}
+        \hline
+        \textbf{STT} & \centering\textbf{Họ và tên} & \centering\textbf{MSSV} & \centering\textbf{Phân công \& Nội dung thực hiện} & \centering\arraybackslash\textbf{Đóng góp (\%)} \\
+        \hline
+        1 & Nguyễn Tuấn Kiệt & \centering 24207024 & Viết các hàm thuật toán cho Tab Nghiệm và Tab Nội suy; phân chia, điều phối tiến độ công việc chung của nhóm. & \centering\arraybackslash 25\% \\
+        \hline
+        2 & Nguyễn Minh Hoàng & \centering 24207014 & Viết các hàm thuật toán cho Tab Đạo hàm và Tab Tích phân; khởi tạo và quản lý kho mã nguồn GitHub (merge Pull Request). & \centering\arraybackslash 25\% \\
+        \hline
+        3 & Phạm Minh Khôi & \centering 24207021 & Soạn thảo báo cáo đồ án bằng \LaTeX{}, tổng hợp kiểm thử (test case), lập phiếu tự đánh giá chi tiết. & \centering\arraybackslash 25\% \\
+        \hline
+        4 & Nguyễn Đức Tín & \centering 24207044 & Thiết kế giao diện 6 Tab trên MATLAB App Designer, viết các hàm Tab Hồi quy và ghép nối toàn bộ các hàm vào ứng dụng. & \centering\arraybackslash 25\% \\
+        \hline
+        \multicolumn{4}{|r|}{\textbf{Tổng cộng (phải bằng 100\%):}} & \centering\arraybackslash\textbf{100\%} \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\noindent\textit{Ghi chú: Bảng tự đánh giá chi tiết theo 25 tiêu chí ứng dụng (70\%) và 7 tiêu chí báo cáo (30\%) được đính kèm riêng trong file Word đánh giá.}
+
+% ------------------------------------------------------------------------------
+\clearpage
+\chapter*{DANH MỤC CHỮ VIẾT TẮT}
+\addcontentsline{toc}{chapter}{DANH MỤC CHỮ VIẾT TẮT}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
+        \hline
+        \textbf{Từ viết tắt} & \textbf{Nghĩa đầy đủ / Giải thích} \\
+        \hline
+        GUI & Graphical User Interface (Giao diện người dùng đồ họa) \\
+        \hline
+        MATLAB & Matrix Laboratory \\
+        \hline
+        PPT & Phương pháp tính \\
+        \hline
+        PR & Pull Request (Yêu cầu gộp mã nguồn trên GitHub) \\
+        \hline
+        $R^2$ & Hệ số xác định (Coefficient of Determination) trong phân tích hồi quy \\
+        \hline
+        $O(h), O(h^2)$ & Bậc sai số cắt cụt theo bước lưới $h$ \\
+        \hline
+    \end{tabularx}
+\end{table}

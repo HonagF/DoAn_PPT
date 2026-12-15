@@ -1,0 +1,54 @@
+% ==============================================================================
+% CHƯƠNG 7: TAB GIỚI THIỆU NHÓM
+% ==============================================================================
+\chapter{Tab Giới thiệu nhóm}
+
+\section{Thiết kế giao diện Tab Giới thiệu nhóm}
+
+Tab \textbf{Giới thiệu nhóm} (\texttt{GiithiunhmTab}) là thẻ cuối cùng trong thành phần \texttt{TabGroup} của ứng dụng \texttt{app.mlapp}. Giao diện được thiết kế tối giản, bố cục cân đối với một khung hiển thị văn bản nhiều dòng \texttt{UITextArea} đặt tại vùng trung tâm cửa sổ ứng dụng (tọa độ và kích thước \texttt{[92 114 459 243]}), sử dụng phông chữ \textit{Times New Roman} cỡ 15pt đồng nhất với toàn bộ các Tab tính toán còn lại.
+
+Nội dung bên trong khung \texttt{UITextArea} trình bày trực tiếp danh sách đầy đủ 04 thành viên tham gia thực hiện đồ án, bao gồm họ tên, mã số sinh viên (MSSV) và mảng chức năng phụ trách chính của từng cá nhân. Việc đặt thông tin nhóm ở một Tab riêng giúp giao diện các Tab tính toán giữ được sự gọn gàng, đồng thời cho phép giảng viên và người sử dụng tra cứu nhanh thông tin tác giả ngay trong quá trình chạy thử ứng dụng.
+
+Hình~\ref{fig:tab6_nhom} minh họa giao diện thực tế của Tab Giới thiệu nhóm khi khởi chạy ứng dụng trên MATLAB R2026a.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.74\textwidth]{images/tab6_nhom.png}
+    \caption{Giao diện Tab Giới thiệu nhóm hiển thị đầy đủ thông tin 04 thành viên và phân công nhiệm vụ}
+    \label{fig:tab6_nhom}
+\end{figure}
+
+\clearpage
+\section{Mô tả hoạt động và Chức năng bổ sung}
+
+Tab Giới thiệu nhóm hoạt động theo cơ chế hiển thị thông tin tĩnh được khởi tạo trực tiếp bên trong phương thức \texttt{createComponents(app)} của lớp \texttt{app} ngay khi cửa sổ \texttt{UIFigure} được tạo. Do dữ liệu được gán sẵn dưới dạng mảng chuỗi ký tự vào thuộc tính \texttt{TextArea.Value}, Tab không phát sinh thêm chi phí tính toán hay gọi tệp bên ngoài khi người dùng chuyển qua lại giữa các Tab.
+
+Cụ thể, thông tin phân công của 04 thành viên được hiển thị trên giao diện và tương ứng với các thành phần mã nguồn của đồ án như tổng hợp tại Bảng~\ref{tab:tab7_nhom}:
+
+\begin{table}[H]
+    \centering
+    \caption{Thông tin thành viên và phạm vi công việc hiển thị trên Tab Giới thiệu nhóm}
+    \label{tab:tab7_nhom}
+    \renewcommand{\arraystretch}{1.35}
+    \small
+    \begin{tabularx}{\textwidth}{|c|p{3.6cm}|c|X|}
+        \hline
+        \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nội dung hiển thị và phạm vi phụ trách} \\
+        \hline
+        1 & Nguyễn Đức Tín & 24207044 & Vẽ giao diện 6 Tab trên App Designer, viết các hàm Tab Hồi quy và ghép nối hoàn chỉnh toàn bộ ứng dụng. \\
+        \hline
+        2 & Nguyễn Tuấn Kiệt & 24207024 & Cài đặt bộ hàm thuật toán Tìm nghiệm (Chia đôi, Lặp, Newton) và Nội suy (Newton, Lagrange) kèm hàm vẽ đồ thị. \\
+        \hline
+        3 & Phạm Minh Khôi & 24207021 & Tổng hợp kết quả kiểm thử, biên soạn báo cáo đồ án bằng \LaTeX{} và lập phiếu tự đánh giá chi tiết theo tiêu chí. \\
+        \hline
+        4 & Nguyễn Minh Hoàng & 24207014 & Cài đặt hàm Đạo hàm số và 3 hàm Tích phân số (Hình thang, Simpson 1/3, Simpson 3/8); quản lý kho mã nguồn GitHub. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\textbf{Chức năng và tiện ích giao diện:}
+\begin{itemize}[leftmargin=1.5em]
+    \item Thành phần \texttt{UITextArea} hỗ trợ thanh cuộn tự động và cho phép người dùng bôi đen, sao chép nhanh thông tin thành viên (họ tên, MSSV) khi cần đối chiếu với danh sách lớp hoặc phiếu đánh giá.
+    \item Giữ nguyên kích thước khung cửa sổ chuẩn \texttt{640$\times$480} và kiểu chữ thống nhất với 5 Tab chức năng, đảm bảo trải nghiệm chuyển đổi mượt mà không bị xô lệch bố cục.
+    \item Trong các phiên bản nâng cấp về sau, Tab có thể bổ sung thêm biểu trưng Khoa Điện tử -- Viễn thông, liên kết mở nhanh kho lưu trữ GitHub bằng thành phần \texttt{uihyperlink} và bảng hiển thị chi tiết tiến độ.
+\end{itemize}
