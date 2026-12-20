@@ -1,0 +1,118 @@
+% ==============================================================================
+% CHƯƠNG 1: TỔNG QUAN ĐỀ TÀI VÀ KIẾN TRÚC ỨNG DỤNG
+% ==============================================================================
+\chapter{Tổng quan đề tài và Kiến trúc ứng dụng}
+
+\section{Giới thiệu đề tài và Mục tiêu}
+
+Trong thực hành khoa học và kỹ thuật, các bài toán giải tích thường xuất hiện dưới dạng hàm phi tuyến phức tạp hoặc tập dữ liệu rời rạc đo đạc từ thực nghiệm. Phương pháp tính cung cấp hệ thống các thuật toán xấp xỉ số đáng tin cậy, giúp tìm nghiệm phương trình, nội suy giá trị chưa biết, xây dựng hàm hồi quy thực nghiệm, cũng như tính gần đúng đạo hàm và tích phân xác định.
+
+Đề tài \textbf{``Xây dựng ứng dụng giải các bài toán Phương pháp tính trên MATLAB App Designer''} được thực hiện nhằm đạt các mục tiêu chính sau:
+\begin{itemize}[leftmargin=1.5em]
+    \item Thiết kế một ứng dụng giao diện đồ họa (\textbf{GUI}) thống nhất trên \textbf{MATLAB App Designer} gồm 6 thẻ (Tab) độc lập: \textit{Nghiệm}, \textit{Nội suy}, \textit{Hồi quy}, \textit{Đạo hàm}, \textit{Tích phân} và \textit{Giới thiệu nhóm}.
+    \item Cài đặt đầy đủ các phương pháp tính trọng tâm dưới dạng \textbf{các hàm MATLAB (\texttt{.m}) riêng biệt}, dễ bảo trì, tái sử dụng và tích hợp vào giao diện ứng dụng.
+    \item Trực quan hóa kết quả bằng đồ thị (đồ thị hàm số và vị trí nghiệm, đường cong nội suy cùng dữ liệu thực, đường hồi quy kèm hệ số xác định $R^2$) và kiểm soát lỗi nhập liệu cơ bản thông qua hộp thoại cảnh báo (\texttt{uialert}).
+    \item Rèn luyện kỹ năng làm việc nhóm và quản lý mã nguồn phân tán bằng \textbf{Git / GitHub}.
+\end{itemize}
+
+\section{Kiến trúc ứng dụng và Tổ chức hàm độc lập}
+
+Ứng dụng được xây dựng theo kiến trúc \textbf{tách biệt giữa tầng giao diện và tầng xử lý thuật toán}:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Tầng giao diện (\texttt{app.mlapp}):} Sử dụng thành phần \texttt{UITabGroup} chứa 6 \texttt{UITab}. Mỗi Tab thu nhận tham số đầu vào từ các ô nhập liệu (\texttt{EditField}, \texttt{NumericEditField}, \texttt{DropDown}), kiểm tra tính hợp lệ, chuẩn hóa biểu thức hàm số (tự động vector hóa các phép toán \texttt{*}, \texttt{/}, \texttt{\^{}} thành \texttt{.*}, \texttt{./}, \texttt{.\^{}}), sau đó gọi tới hàm thuật toán tương ứng khi người dùng nhấn nút \textbf{Chạy}.
+    \item \textbf{Tầng thuật toán (thư mục \texttt{Source/*.m}):} Mỗi phương pháp tính toán hoặc vẽ đồ thị được đóng gói trong một file hàm \texttt{.m} riêng, đảm bảo tính mô-đun hóa cao theo đúng yêu cầu đồ án.
+\end{itemize}
+
+Hình~\ref{fig:kientruc} minh họa sơ đồ kiến trúc tổng thể giữa \texttt{app.mlapp} và các mô-đun hàm xử lý, còn Bảng~\ref{tab:tochucham} liệt kê chi tiết toàn bộ các tệp mã nguồn trong thư mục \texttt{Source/}.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=0.8cm and 0.35cm, scale=0.80, transform shape]
+        \node (app) [fcstart, minimum width=6.8cm, minimum height=0.9cm] {\texttt{app.mlapp} (MATLAB App Designer -- \texttt{UITabGroup})};
+
+        \node (t1) [fcproc, below left=1.1cm and 2.5cm of app, minimum width=2.35cm] {\textbf{Tab 1}\\Nghiệm};
+        \node (t2) [fcproc, right=0.35cm of t1, minimum width=2.35cm] {\textbf{Tab 2}\\Nội suy};
+        \node (t3) [fcproc, right=0.35cm of t2, minimum width=2.35cm] {\textbf{Tab 3}\\Hồi quy};
+        \node (t4) [fcproc, right=0.35cm of t3, minimum width=2.35cm] {\textbf{Tab 4}\\Đạo hàm};
+        \node (t5) [fcproc, right=0.35cm of t4, minimum width=2.35cm] {\textbf{Tab 5}\\Tích phân};
+        \node (t6) [fcproc, right=0.35cm of t5, minimum width=2.25cm] {\textbf{Tab 6}\\Nhóm};
+
+        \node (m1) [fcproc, draw=black, fill=white, below=0.85cm of t1, minimum width=2.35cm, text width=2.15cm, font=\scriptsize, align=center] {\texttt{chiadoi.m}\\\texttt{taohamlap.m}\\\texttt{lap.m}\\\texttt{tieptuyen.m}\\\texttt{vehamso.m}};
+        \node (m2) [fcproc, draw=black, fill=white, below=0.85cm of t2, minimum width=2.35cm, text width=2.15cm, font=\scriptsize, align=center] {\texttt{Lagrange.m}\\\texttt{DividedDiff...}\\\texttt{NewtonForm.m}\\\texttt{NewtonInter...}\\\texttt{vedothinoisuy.m}};
+        \node (m3) [fcproc, draw=black, fill=white, below=0.85cm of t3, minimum width=2.35cm, text width=2.15cm, font=\scriptsize, align=center] {\texttt{HoiQuyTuyenTinh}\\\texttt{HoiQuyHamMu}\\\texttt{HoiQuyMuE}};
+        \node (m4) [fcproc, draw=black, fill=white, below=0.85cm of t4, minimum width=2.35cm, text width=2.15cm, font=\scriptsize, align=center] {\texttt{tinhdaoham.m}\\(\texttt{'func'} /\\\texttt{'data'})};
+        \node (m5) [fcproc, draw=black, fill=white, below=0.85cm of t5, minimum width=2.35cm, text width=2.15cm, font=\scriptsize, align=center] {\texttt{tichphanHinhThang}\\\texttt{tichphanSimpson13}\\\texttt{tichphanSimpson38}};
+        \node (m6) [fcproc, draw=black, fill=white, below=0.85cm of t6, minimum width=2.25cm, text width=2.05cm, font=\scriptsize, align=center] {Thông tin\\4 thành viên\\(\texttt{TextArea})};
+
+        \foreach \i in {1,...,6} {
+            \draw[fcarrow] (app.south) -- ++(0,-0.45) -| (t\i.north);
+            \draw[fcarrow] (t\i.south) -- (m\i.north);
+        }
+    \end{tikzpicture}
+    \caption{Kiến trúc đa Tab của ứng dụng và liên kết với các mô-đun hàm độc lập}
+    \label{fig:kientruc}
+\end{figure}
+
+\begin{table}[t!]
+    \centering
+    \caption{Danh mục các tệp mã nguồn độc lập trong thư mục \texttt{Source/}}
+    \label{tab:tochucham}
+    \renewcommand{\arraystretch}{1.10}
+    \small
+    \begin{tabularx}{\textwidth}{|p{2.2cm}|p{4.3cm}|X|}
+        \hline
+        \textbf{Phân hệ} & \textbf{Tên tệp} & \textbf{Chức năng chính} \\
+        \hline
+        Giao diện & \texttt{app.mlapp} & Giao diện chính 6 Tab và các hàm xử lý sự kiện (callback). \\
+        \hline
+        \multirow{5}{*}{Tìm nghiệm}
+            & \texttt{chiadoi.m} & Giải gần đúng $f(x)=0$ bằng phương pháp Chia đôi. \\
+            & \texttt{taohamlap.m} & Tự động xây dựng hàm lặp $\varphi(x) = x - f(x)/m$. \\
+            & \texttt{lap.m} & Giải gần đúng $f(x)=0$ bằng phương pháp Lặp đơn. \\
+            & \texttt{tieptuyen.m} & Giải gần đúng $f(x)=0$ bằng phương pháp Newton (tiếp tuyến). \\
+            & \texttt{vehamso.m} & Vẽ đồ thị $f(x)$, trục hoành và đánh dấu nghiệm $c$. \\
+        \hline
+        \multirow{5}{*}{Nội suy}
+            & \texttt{DividedDifference.m} & Tính bảng tỷ hiệu các cấp cho đa thức Newton. \\
+            & \texttt{NewtonForm.m} & Tính giá trị đa thức Newton theo sơ đồ Horner. \\
+            & \texttt{NewtonInterpolation.m} & Hàm tổng hợp nội suy Newton (kết hợp 2 hàm trên). \\
+            & \texttt{Lagrange.m} & Tính giá trị và biểu thức đa thức nội suy Lagrange. \\
+            & \texttt{vedothinoisuy.m} & Vẽ đường cong nội suy, dữ liệu thực và điểm cần nội suy. \\
+        \hline
+        \multirow{3}{*}{Hồi quy}
+            & \texttt{HoiQuyTuyenTinh.m} & Hồi quy tuyến tính $y = a_0 + a_1 x$ và tính hệ số $R^2$. \\
+            & \texttt{HoiQuyHamMu.m} & Hồi quy hàm mũ $y = a x^b$ qua tuyến tính hóa $\log_{10}$. \\
+            & \texttt{HoiQuyMuE.m} & Hồi quy hàm mũ $y = a e^{bx}$ qua tuyến tính hóa $\ln$. \\
+        \hline
+        Đạo hàm & \texttt{tinhdaoham.m} & Tính đạo hàm xấp xỉ tiến, lùi, trung tâm ($O(h)$, $O(h^2)$) cho chế độ hàm số và dữ liệu rời rạc. \\
+        \hline
+        \multirow{3}{*}{Tích phân}
+            & \texttt{tichphanHinhThang.m} & Tính tích phân hình thang mở rộng (hàm số và dữ liệu). \\
+            & \texttt{tichphanSimpson13.m} & Tính tích phân theo quy tắc Simpson 1/3 ($N$ chẵn). \\
+            & \texttt{tichphanSimpson38.m} & Tính tích phân theo quy tắc Simpson 3/8 ($N \vdots 3$). \\
+        \hline
+        Kiểm thử & \texttt{chay\_timnghiem.m}, \texttt{chay\_noisuy.m} & Các kịch bản kiểm thử nhanh độc lập trên Command Window cho phần Tìm nghiệm và Nội suy. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\needspace{5\baselineskip}
+\section{Quản lý mã nguồn và Cộng tác nhóm (GitHub)}
+
+Nhằm quản lý phiên bản, hạn chế xung đột mã nguồn và phối hợp song song giữa các thành viên, nhóm sử dụng kho lưu trữ công khai trên GitHub tại địa chỉ: \url{https://github.com/HonagF/DoAn_PPT}.
+
+Kho mã nguồn được tổ chức theo cấu trúc hai thư mục chính là \texttt{Source/} (chứa toàn bộ mã nguồn MATLAB và tệp \texttt{app.mlapp}) và \texttt{Documents/} (chứa báo cáo đồ án và phiếu tự đánh giá). Nhóm áp dụng quy trình phát triển theo mô hình nhánh chức năng và \textit{Pull Request}:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=3pt]
+    \item \textbf{Nhánh \texttt{main}:} Nhánh chính lưu giữ mã nguồn và tài liệu ổn định sau khi tổng hợp và kiểm tra.
+    \item \textbf{Nhánh \texttt{nghiem\_noisuy}:} Do Nguyễn Tuấn Kiệt phát triển các hàm tìm nghiệm và nội suy, gửi gộp qua Pull Request.
+    \item \textbf{Nhánh \texttt{daoham\_tichphan}:} Do Nguyễn Minh Hoàng phát triển các hàm đạo hàm và tích phân, gộp vào nhánh chính qua Pull Request \#2.
+    \item \textbf{Nhánh \texttt{ui\_hoiquy}:} Do Nguyễn Đức Tín thiết kế giao diện \texttt{app.mlapp}, cài đặt các hàm hồi quy và ghép nối toàn bộ các Tab, gửi gộp qua Pull Request.
+    \item \textbf{Cập nhật tài liệu (\texttt{Documents/}):} Do Phạm Minh Khôi tổng hợp báo cáo đồ án và phiếu tự đánh giá, gửi yêu cầu gộp (Pull Request) vào kho mã nguồn chung (Hình~\ref{fig:github_branches}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/github_branches.png}
+    \caption{Giao diện kho lưu trữ \texttt{HonagF/DoAn\_PPT}, các nhánh phát triển và trạng thái Pull Request trên GitHub}
+    \label{fig:github_branches}
+\end{figure}

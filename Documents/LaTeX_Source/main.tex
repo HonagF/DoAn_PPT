@@ -1,0 +1,196 @@
+% !TEX program = xelatex
+% ==============================================================================
+% BÁO CÁO ĐỒ ÁN MÔN HỌC: THỰC HÀNH PHƯƠNG PHÁP TÍNH (MATLAB APP DESIGNER)
+% Trường Đại học Khoa học Tự nhiên - ĐHQG TP.HCM
+% Biên dịch bằng: xelatex main.tex (chạy 2 lần để cập nhật Mục lục)
+% ==============================================================================
+
+\documentclass[12pt, a4paper, oneside]{report}
+
+% --- Font chữ và Tiếng Việt (XeLaTeX) ---
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.9]
+
+% --- Căn lề chuẩn báo cáo HCMUS ---
+\usepackage[a4paper, left=3cm, right=2cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+% --- Giãn dòng và đoạn văn ---
+\usepackage{setspace}
+\usepackage{needspace}
+\setstretch{1.35}
+\setlength{\parskip}{7.5pt}
+\setlength{\parindent}{1.27cm}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.82}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.82}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+% --- Đồ họa, Màu sắc, Bảng biểu, Toán học ---
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath, amssymb}
+\usepackage{array, booktabs, tabularx, longtable, multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{calc, shapes.geometric, arrows.meta, positioning}
+
+% --- Phong cách lưu đồ thuật toán (TikZ Flowchart - Nền trắng chữ đen) ---
+\tikzstyle{fcstart} = [rectangle, rounded corners=10pt, minimum width=2.8cm, minimum height=0.75cm, text centered, draw=black, fill=white, font=\small\bfseries]
+\tikzstyle{fcio} = [trapezium, trapezium left angle=72, trapezium right angle=108, minimum width=2.8cm, minimum height=0.75cm, text centered, draw=black, fill=white, font=\small, inner xsep=4pt]
+\tikzstyle{fcproc} = [rectangle, rounded corners=2pt, minimum width=3.4cm, minimum height=0.75cm, text centered, draw=black, fill=white, font=\small, align=center, inner sep=5pt]
+\tikzstyle{fcdec} = [diamond, aspect=2.3, minimum width=2.6cm, minimum height=0.8cm, text centered, draw=black, fill=white, font=\small, align=center, inner sep=2pt]
+\tikzstyle{fcarrow} = [thick, -{Stealth[length=2.2mm]}, draw=black]
+
+% --- Màu chữ chuẩn đen trên nền trắng ---
+\definecolor{hcmusblue}{HTML}{000000}
+\definecolor{placeholderbg}{HTML}{FFFFFF}
+\definecolor{placeholderborder}{HTML}{000000}
+\definecolor{codebg}{HTML}{FFFFFF}
+
+% --- Định dạng code MATLAB (nền trắng chữ đen) ---
+\usepackage{listings}
+\lstdefinestyle{matlabstyle}{
+    language=Matlab,
+    backgroundcolor=\color{white},
+    basicstyle=\ttfamily\footnotesize\color{black},
+    keywordstyle=\bfseries\color{black},
+    commentstyle=\itshape\color{black!75},
+    stringstyle=\color{black},
+    numbers=left,
+    numberstyle=\tiny\color{black!70},
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    rulecolor=\color{black!60},
+    breaklines=true,
+    tabsize=4,
+    showstringspaces=false
+}
+\lstset{style=matlabstyle}
+
+% --- Tiêu đề Chương / Mục theo chuẩn Tiếng Việt ---
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\color{hcmusblue}\centering}
+  {CHƯƠNG \thechapter}{6pt}{\Large\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{hcmusblue}}
+  {\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+% --- Việt hóa tên các mục tự động ---
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}
+\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\chaptername}{CHƯƠNG}
+\renewcommand{\lstlistingname}{Đoạn mã}
+
+% --- Định dạng Caption Hình & Bảng ---
+\captionsetup[figure]{font=small, labelfont=bf, labelsep=colon, justification=centering}
+\captionsetup[table]{font=small, labelfont=bf, labelsep=colon, justification=centering}
+
+% --- Header và Footer ---
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Báo cáo Đồ án môn Thực hành Phương pháp tính}}
+\fancyhead[R]{\footnotesize\textit{Lớp 24DTV\_DKD2}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+% --- Liên kết mục lục ---
+\usepackage[hidelinks, bookmarks=true, bookmarksnumbered=true]{hyperref}
+
+% --- Lệnh tạo khung ghi chú/nội dung chờ điền (Placeholder) ---
+\newcommand{\placeholderbox}[2][3cm]{%
+    \begin{center}
+        \begin{tikzpicture}
+            \node[
+                draw=placeholderborder,
+                dashed,
+                line width=0.8pt,
+                fill=placeholderbg,
+                rounded corners=3pt,
+                text width=0.92\textwidth,
+                minimum height=#1,
+                align=center,
+                inner sep=10pt
+            ] {\textit{\color{gray!70!black}#2}};
+        \end{tikzpicture}
+    \end{center}
+}
+
+% ==============================================================================
+\begin{document}
+
+% --- 1. TRANG BÌA ---
+\input{chapters/bia}
+
+% --- 2. PHẦN MỞ ĐẦU (Đánh số trang La Mã: i, ii, iii, ...) ---
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\input{chapters/mo_dau}
+
+% --- 3. MỤC LỤC, DANH MỤC HÌNH ẢNH, DANH MỤC BẢNG BIỂU ---
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{MỤC LỤC}
+\tableofcontents
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC HÌNH ẢNH}
+\listoffigures
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC BẢNG BIỂU}
+\listoftables
+
+% --- 4. NỘI DUNG CHÍNH (Đánh số trang Ả Rập: 1, 2, 3, ...) ---
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/chuong1_tongquan}
+\input{chapters/chuong2_nghiem}
+\input{chapters/chuong3_noisuy}
+\input{chapters/chuong4_hoiquy}
+\input{chapters/chuong5_daoham}
+\input{chapters/chuong6_tichphan}
+\input{chapters/chuong7_gioithieunhom}
+\input{chapters/chuong8_danhgia}
+
+% --- 5. TÀI LIỆU THAM KHẢO ---
+\input{chapters/tai_lieu_tham_khao}
+
+\end{document}

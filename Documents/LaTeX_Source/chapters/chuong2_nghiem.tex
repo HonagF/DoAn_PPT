@@ -1,0 +1,218 @@
+% ==============================================================================
+% CHƯƠNG 2: TAB TÌM NGHIỆM
+% ==============================================================================
+\chapter{Tab Tìm nghiệm}
+
+\section{Cơ sở lý thuyết và Lưu đồ thuật toán}
+
+Bài toán tìm nghiệm gần đúng yêu cầu xác định giá trị $x^* \in [a, b]$ sao cho $f(x^*) = 0$ với sai số cho trước $\varepsilon > 0$, trong đó $f(x)$ là hàm liên tục trên khoảng phân ly $[a, b]$ và thỏa điều kiện đổi dấu $f(a)\cdot f(b) < 0$.
+
+\subsection{Phương pháp Chia đôi (Bisection)}
+
+\textbf{Cơ sở toán học:} Nếu $f(x)$ liên tục trên $[a, b]$ và $f(a)\cdot f(b) < 0$, theo định lý giá trị trung gian tồn tại ít nhất một nghiệm $x^* \in (a, b)$. Tại mỗi bước lặp, ta chia đôi khoảng hiện tại bởi trung điểm:
+\begin{equation}
+    c = \frac{a + b}{2}
+\end{equation}
+Nếu $f(c) = 0$ thì $c$ là nghiệm đúng. Ngược lại, nếu $f(c)\cdot f(a) < 0$ thì nghiệm nằm trong $[a, c]$ (đặt $b = c$); trái lại nghiệm nằm trong $[c, b]$ (đặt $a = c$). Quá trình lặp dừng khi độ dài khoảng $e = b - a < \varepsilon$. Phương pháp Chia đôi luôn hội tụ với tốc độ tuyến tính (mỗi bước giảm một nửa sai số).
+
+\begin{figure}[t!]
+    \centering
+    \begin{tikzpicture}[node distance=0.42cm and 0.95cm, scale=0.78, transform shape]
+        \node (st) [fcstart] {Bắt đầu};
+        \node (in) [fcio, below=of st] {Nhập $f(x), a, b, \varepsilon$};
+        \node (chk0) [fcdec, below=of in, text width=2.9cm] {$f(a)=0$ hoặc\\$f(b)=0$?};
+        \node (ret0) [fcio, right=1.4cm of chk0] {Trả $c=a$ hoặc $b$, $n=0$};
+        \node (chk1) [fcdec, below=of chk0] {$f(a)\cdot f(b) > 0$?};
+        \node (err) [fcio, right=1.4cm of chk1] {Báo lỗi khoảng phân ly};
+        \node (init) [fcproc, below=of chk1] {$n \leftarrow 0,\; e \leftarrow b - a$};
+        \node (loop) [fcdec, below=of init] {$e \ge \varepsilon$?};
+        \node (mid) [fcproc, below=of loop] {$c \leftarrow (a+b)/2$};
+        \node (sign) [fcdec, below=of mid] {$f(c)\cdot f(a) < 0$?};
+        \node (left) [fcproc, below left=0.65cm and 0.6cm of sign, minimum width=2.2cm] {$b \leftarrow c$};
+        \node (right) [fcproc, below right=0.65cm and 0.6cm of sign, minimum width=2.2cm] {$a \leftarrow c$};
+        \node (upd) [fcproc, below=1.85cm of sign] {$e \leftarrow b - a,\; n \leftarrow n + 1$};
+        \node (out) [fcio, left=1.6cm of loop] {Trả nghiệm $c=a$, số lặp $n$};
+        \node (ed) [fcstart, below=0.8cm of out] {Kết thúc};
+
+        \draw[fcarrow] (st) -- (in);
+        \draw[fcarrow] (in) -- (chk0);
+        \draw[fcarrow] (chk0) -- node[above, font=\scriptsize]{Đúng} (ret0);
+        \draw[fcarrow] (chk0) -- node[right, font=\scriptsize]{Sai} (chk1);
+        \draw[fcarrow] (chk1) -- node[above, font=\scriptsize]{Đúng} (err);
+        \draw[fcarrow] (chk1) -- node[right, font=\scriptsize]{Sai} (init);
+        \draw[fcarrow] (init) -- (loop);
+        \draw[fcarrow] (loop) -- node[right, font=\scriptsize]{Đúng} (mid);
+        \draw[fcarrow] (loop) -- node[above, font=\scriptsize]{Sai} (out);
+        \draw[fcarrow] (mid) -- (sign);
+        \draw[fcarrow] (sign) -| node[above left, font=\scriptsize]{Đúng} (left);
+        \draw[fcarrow] (sign) -| node[above right, font=\scriptsize]{Sai} (right);
+        \draw[fcarrow] (left) |- (upd);
+        \draw[fcarrow] (right) |- (upd);
+        \draw[fcarrow] (upd.east) -- ++(2.6,0) |- (loop.east);
+        \draw[fcarrow] (out) -- (ed);
+    \end{tikzpicture}
+    \caption{Lưu đồ thuật toán phương pháp Chia đôi (\texttt{chiadoi.m})}
+    \label{fig:fc_chiadoi}
+\end{figure}
+
+\begin{lstlisting}[caption={Đoạn mã cốt lõi phương pháp Chia đôi trong \texttt{chiadoi.m}}]
+function [c, n] = chiadoi(fx, a, b, saiso)
+if fx(a) == 0, c = a; n = 0; return; end
+if fx(b) == 0, c = b; n = 0; return; end
+if fx(a)*fx(b) > 0
+    error('f(a) va f(b) phai trai dau, khoang phan ly khong hop le');
+end
+n = 0; e = b - a;
+while e >= saiso
+    c = (a + b)/2;
+    if fx(c) == 0, n = n + 1; return; end
+    if fx(c)*fx(a) < 0, b = c; else, a = c; end
+    e = b - a; n = n + 1;
+end
+c = a;
+end
+\end{lstlisting}
+
+\subsection{Phương pháp Lặp đơn (Fixed-Point Iteration)}
+
+\textbf{Cơ sở toán học:} Đưa phương trình $f(x) = 0$ về dạng tương đương $x = \varphi(x)$ rồi xây dựng dãy lặp $x_{k+1} = \varphi(x_k)$. Dãy hội tụ nếu tồn tại hằng số $q < 1$ sao cho $|\varphi'(x)| \le q < 1,\;\forall x \in [a, b]$.
+
+Để người dùng không phải tự biến đổi hàm lặp bằng tay, nhóm cài đặt thêm hàm \texttt{taohamlap.m} tự động xây dựng hàm lặp dạng:
+\begin{equation}
+    \varphi(x) = x - \frac{f(x)}{m}, \quad \text{với } m = f'(x_k) \text{ tại điểm đạt } \max_{s \in [a,b]} |f'(s)|
+\end{equation}
+trong đó đạo hàm $f'(s)$ được ước lượng trên 1000 điểm chia đều của $[a, b]$ bằng sai phân trung tâm $h = 10^{-6}$. Sau đó hàm \texttt{lap.m} khởi tạo $x_0 = (a+b)/2$, lặp $x_{k+1} = \varphi(x_k)$ đến khi $|x_{k+1} - x_k| < \varepsilon$ (giới hạn tối đa 1000 bước lặp để chống phân kỳ).
+
+\begin{figure}[ht!]
+    \centering
+    \begin{tikzpicture}[node distance=0.44cm and 0.95cm, scale=0.79, transform shape]
+        \node (st) [fcstart] {Bắt đầu};
+        \node (in) [fcio, below=of st] {Nhập $f(x), a, b, \varepsilon$};
+        \node (phi) [fcproc, below=of in, text width=6.2cm] {Gọi \texttt{taohamlap}: tính $f'(t)$ trên $[a,b]$, chọn $m$ có $|m|$ lớn nhất, tạo $\varphi(x) = x - f(x)/m$};
+        \node (init) [fcproc, below=of phi] {$x_0 \leftarrow (a+b)/2,\; x_1 \leftarrow \varphi(x_0),\; n \leftarrow 1$};
+        \node (loop) [fcdec, below=of init] {$|x_1 - x_0| \ge \varepsilon$?};
+        \node (step) [fcproc, below=of loop] {$x_0 \leftarrow x_1,\; x_1 \leftarrow \varphi(x_0),\; n \leftarrow n + 1$};
+        \node (div) [fcdec, below=of step] {$n \ge 1000$ hoặc\\$x_1$ không hữu hạn?};
+        \node (err) [fcio, right=1.3cm of div] {Báo lỗi không hội tụ};
+        \node (out) [fcio, right=1.5cm of loop] {Trả nghiệm $x_1$, số lặp $n$};
+        \node (ed) [fcstart, below=0.65cm of out] {Kết thúc};
+
+        \draw[fcarrow] (st) -- (in);
+        \draw[fcarrow] (in) -- (phi);
+        \draw[fcarrow] (phi) -- (init);
+        \draw[fcarrow] (init) -- (loop);
+        \draw[fcarrow] (loop) -- node[right, font=\scriptsize]{Đúng} (step);
+        \draw[fcarrow] (loop) -- node[above, font=\scriptsize]{Sai} (out);
+        \draw[fcarrow] (step) -- (div);
+        \draw[fcarrow] (div) -- node[above, font=\scriptsize]{Đúng} (err);
+        \draw[fcarrow] (div.west) -- ++(-1.5,0) |- node[near start, left, font=\scriptsize]{Sai} (loop.west);
+        \draw[fcarrow] (out) -- (ed);
+    \end{tikzpicture}
+    \caption{Lưu đồ thuật toán phương pháp Lặp đơn (\texttt{taohamlap.m} và \texttt{lap.m})}
+    \label{fig:fc_lap}
+\end{figure}
+
+\needspace{5\baselineskip}
+\subsection{Phương pháp Newton -- Tiếp tuyến (Newton--Raphson)}
+
+\textbf{Cơ sở toán học:} Tại điểm lặp $x_k$, xấp xỉ đồ thị $f(x)$ bằng đường tiếp tuyến và lấy giao điểm với trục hoành làm nghiệm xấp xỉ kế tiếp:
+\begin{equation}
+    x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}
+\end{equation}
+Để đảm bảo điều kiện hội tụ Fourier, hàm \texttt{tieptuyen.m} ước lượng số đạo hàm bậc một $f'(x)$ (bước $h_1 = 10^{-6}$) và bậc hai $f''(x)$ (bước $h_2 = 10^{-4}$), chọn điểm đầu $x_0 = a$ nếu $f(a)f''(a) > 0$, ngược lại chọn $x_0 = b$ nếu $f(b)f''(b) > 0$, hoặc $x_0 = (a+b)/2$ làm phương án dự phòng. Vòng lặp dừng khi $|x_{k+1} - x_k| < \varepsilon$ (hoặc báo lỗi nếu vượt 1000 bước / phân kỳ).
+
+\begin{figure}[ht!]
+    \centering
+    \begin{tikzpicture}[node distance=0.44cm and 0.95cm, scale=0.79, transform shape]
+        \node (st) [fcstart] {Bắt đầu};
+        \node (in) [fcio, below=of st] {Nhập $f(x), a, b, \varepsilon$};
+        \node (der) [fcproc, below=of in, text width=6.4cm] {Xấp xỉ $f'(x) \approx \frac{f(x+h_1)-f(x-h_1)}{2h_1}$, $f''(x) \approx \frac{f(x+h_2)-2f(x)+f(x-h_2)}{h_2^2}$};
+        \node (x0) [fcproc, below=of der, text width=6.4cm] {Chọn $x_0$: $a$ nếu $f(a)f''(a)>0$; $b$ nếu $f(b)f''(b)>0$; ngược lại $(a+b)/2$};
+        \node (init) [fcproc, below=of x0] {$x_1 \leftarrow x_0 - f(x_0)/f'(x_0),\; n \leftarrow 1$};
+        \node (loop) [fcdec, below=of init] {$|x_1 - x_0| \ge \varepsilon$?};
+        \node (step) [fcproc, below=of loop] {$x_0 \leftarrow x_1,\; x_1 \leftarrow x_0 - f(x_0)/f'(x_0),\; n \leftarrow n + 1$};
+        \node (out) [fcio, left=1.4cm of loop] {Trả nghiệm $x_1$, số lặp $n$};
+        \node (ed) [fcstart, below=0.8cm of out] {Kết thúc};
+
+        \draw[fcarrow] (st) -- (in);
+        \draw[fcarrow] (in) -- (der);
+        \draw[fcarrow] (der) -- (x0);
+        \draw[fcarrow] (x0) -- (init);
+        \draw[fcarrow] (init) -- (loop);
+        \draw[fcarrow] (loop) -- node[right, font=\scriptsize]{Đúng} (step);
+        \draw[fcarrow] (loop) -- node[above, font=\scriptsize]{Sai} (out);
+        \draw[fcarrow] (step.east) -- ++(1.0,0) |- node[near start, right, font=\scriptsize]{$n < 1000$} (loop.east);
+        \draw[fcarrow] (out) -- (ed);
+    \end{tikzpicture}
+    \caption{Lưu đồ thuật toán phương pháp Newton -- Tiếp tuyến (\texttt{tieptuyen.m})}
+    \label{fig:fc_newton}
+\end{figure}
+
+\needspace{5\baselineskip}
+\section{Thiết kế giao diện và Mô tả hoạt động}
+
+Tab \textbf{Nghiệm} (\texttt{nghiem}) bố trí cụm nhập liệu bên trái gồm: ô nhập phương trình (\texttt{pt1}), cận $a$ (\texttt{cana1}), cận $b$ (\texttt{canb1}), sai số cho phép (\texttt{ss1}) và danh sách chọn phương pháp (\texttt{pp1}: \textit{Chia đôi}, \textit{Lặp}, \textit{Newton}). Bên phải là khung vẽ đồ thị \texttt{dt1} (\texttt{UIAxes}) hiển thị đường cong $f(x)$, đường trục hoành $y = 0$ và điểm tròn đỏ đánh dấu nghiệm tìm được. Phía dưới hiển thị hai ô kết quả: \textbf{Kết quả nghiệm} (\texttt{kq1}), \textbf{Số lần lặp} (\texttt{nghiemlap}) cùng nút \textbf{Chạy} (\texttt{chay1}).
+
+Khi nhấn nút \textbf{Chạy}, hàm sự kiện \texttt{chay1ButtonPushed} thực hiện tuần tự:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Đọc chuỗi phương trình từ \texttt{pt1}, dùng biểu thức chính quy \texttt{regexprep} tự động chuyển các phép toán \texttt{*}, \texttt{/}, \texttt{\^{}} sang dạng phần tử \texttt{.*}, \texttt{./}, \texttt{.\^{}} và tạo function handle \texttt{fx = @(x) g(x) + 0*x}.
+    \item Kiểm tra điều kiện hợp lệ: chuỗi không rỗng, $a < b$ và $\varepsilon > 0$.
+    \item Rẽ nhánh gọi hàm tương ứng (\texttt{chiadoi}, \texttt{taohamlap} + \texttt{lap}, hoặc \texttt{tieptuyen}).
+    \item Cập nhật nghiệm và số lần lặp ra giao diện, đồng thời gọi \texttt{vehamso(app.dt1, fx, a, b, c)} để vẽ đồ thị minh họa. Mọi ngoại lệ được bắt và báo trực tiếp qua \texttt{uialert}.
+\end{enumerate}
+
+\section{Minh họa kết quả và Bộ kiểm thử (Test Case)}
+
+Nhóm tiến hành kiểm thử cả 3 phương pháp trên 2 bộ dữ liệu tiêu biểu: phương trình siêu việt $f(x) = x - \sin(x) - 0.25$ (trích từ bài tập thực hành) và phương trình đa thức $f(x) = x^2 - 2$ (nghiệm giải tích $\sqrt{2} \approx 1.414214$). Kết quả chạy thực tế trên ứng dụng được tổng hợp tại Bảng~\ref{tab:tc_nghiem} và minh họa tại Hình~\ref{fig:tab1_kq}.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả kiểm thử Tab Tìm nghiệm trên ứng dụng}
+    \label{tab:tc_nghiem}
+    \renewcommand{\arraystretch}{1.12}
+    \small
+    \begin{tabularx}{\textwidth}{|p{2.7cm}|p{1.3cm}|p{1.3cm}|p{1.6cm}|p{1.7cm}|c|X|}
+        \hline
+        \textbf{Phương trình $f(x)$} & \textbf{$[a, b]$} & \textbf{Sai số} & \textbf{Phương pháp} & \textbf{Nghiệm app} & \textbf{Lặp} & \textbf{Đối chiếu đúng} \\
+        \hline
+        \multirow{3}{*}{$x - \sin(x) - 0.25$}
+            & \multirow{3}{*}{$[-1, 2]$} & \multirow{3}{*}{$0.005$}
+            & Chia đôi & $1.170898$ & 10 & \multirow{3}{=}{$x^* \approx 1.171230$\\(đạt $\varepsilon < 0.005$)} \\
+            & & & Lặp & $1.167393$ & 11 & \\
+            & & & Newton & $1.171234$ & 12 & \\
+        \hline
+        \multirow{3}{*}{$x^2 - 2$}
+            & \multirow{3}{*}{$[1, 2]$} & \multirow{3}{*}{$10^{-4}$}
+            & Chia đôi & $1.414185$ & 14 & \multirow{3}{=}{$x^* = \sqrt{2} \approx 1.414214$\\(Newton nhanh nhất)} \\
+            & & & Lặp & $1.414228$ & 7 & \\
+            & & & Newton & $1.414214$ & 4 & \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{skip=4pt}
+    \begin{subfigure}[b]{0.38\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab1_chiadoi.png}
+        \caption{Chia đôi ($c = 1.1709, n = 10$)}
+    \end{subfigure}
+    \hspace{0.5cm}
+    \begin{subfigure}[b]{0.38\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab1_lap.png}
+        \caption{Lặp đơn ($c = 1.1674, n = 11$)}
+    \end{subfigure}
+
+    \vspace{0.08cm}
+    \begin{subfigure}[b]{0.40\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tab1_newton.png}
+        \caption{Newton -- Tiếp tuyến ($c = 1.1712, n = 12$)}
+    \end{subfigure}
+    \caption{Kết quả chạy thực tế Tab Tìm nghiệm cho phương trình $x - \sin(x) - 0.25 = 0$}
+    \label{fig:tab1_kq}
+\end{figure}
+
+\textbf{Nhận xét:} Cả ba phương pháp đều tìm đúng nghiệm nằm trong sai số cho phép và đánh dấu chính xác giao điểm của $f(x)$ với trục hoành trên đồ thị. Với hàm đa thức trơn $x^2 - 2$ và sai số chặt $10^{-4}$, phương pháp Newton thể hiện ưu thế hội tụ bậc hai rõ rệt (chỉ cần 4 bước lặp so với 14 bước của Chia đôi).
