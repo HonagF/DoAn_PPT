@@ -7,7 +7,7 @@
 
 Tab \textbf{Giới thiệu nhóm} (\texttt{GiithiunhmTab}) là thẻ cuối cùng trong thành phần \texttt{TabGroup} của ứng dụng \texttt{app.mlapp}. Giao diện được thiết kế tối giản, bố cục cân đối với một khung hiển thị văn bản nhiều dòng \texttt{UITextArea} đặt tại vùng trung tâm cửa sổ ứng dụng (tọa độ và kích thước \texttt{[92 114 459 243]}), sử dụng phông chữ \textit{Times New Roman} cỡ 15pt đồng nhất với toàn bộ các Tab tính toán còn lại.
 
-Nội dung bên trong khung \texttt{UITextArea} trình bày trực tiếp danh sách đầy đủ 04 thành viên tham gia thực hiện đồ án, bao gồm họ tên, mã số sinh viên (MSSV) và mảng chức năng phụ trách chính của từng cá nhân. Việc đặt thông tin nhóm ở một Tab riêng giúp giao diện các Tab tính toán giữ được sự gọn gàng, đồng thời cho phép giảng viên và người sử dụng tra cứu nhanh thông tin tác giả ngay trong quá trình chạy thử ứng dụng.
+Nội dung bên trong khung \texttt{UITextArea} trình bày trực tiếp danh sách đầy đủ 04 thành viên nhóm \textbf{DoomsdayAVG} tham gia thực hiện đồ án, bao gồm họ tên, mã số sinh viên (MSSV) và mảng chức năng phụ trách chính của từng cá nhân. Việc đặt thông tin nhóm ở một Tab riêng giúp giao diện các Tab tính toán giữ được sự gọn gàng, đồng thời cho phép giảng viên và người sử dụng tra cứu nhanh thông tin tác giả ngay trong quá trình chạy thử ứng dụng.
 
 Hình~\ref{fig:tab6_nhom} minh họa giao diện thực tế của Tab Giới thiệu nhóm khi khởi chạy ứng dụng trên MATLAB R2026a.
 
@@ -23,7 +23,7 @@ Hình~\ref{fig:tab6_nhom} minh họa giao diện thực tế của Tab Giới th
 
 Tab Giới thiệu nhóm hoạt động theo cơ chế hiển thị thông tin tĩnh được khởi tạo trực tiếp bên trong phương thức \texttt{createComponents(app)} của lớp \texttt{app} ngay khi cửa sổ \texttt{UIFigure} được tạo. Do dữ liệu được gán sẵn dưới dạng mảng chuỗi ký tự vào thuộc tính \texttt{TextArea.Value}, Tab không phát sinh thêm chi phí tính toán hay gọi tệp bên ngoài khi người dùng chuyển qua lại giữa các Tab.
 
-Cụ thể, thông tin phân công của 04 thành viên được hiển thị trên giao diện và tương ứng với các thành phần mã nguồn của đồ án như tổng hợp tại Bảng~\ref{tab:tab7_nhom}:
+Cụ thể, thông tin phân công của 04 thành viên nhóm \textbf{DoomsdayAVG} được hiển thị trên giao diện và tương ứng với các thành phần mã nguồn của đồ án như tổng hợp tại Bảng~\ref{tab:tab7_nhom}:
 
 \begin{table}[H]
     \centering
